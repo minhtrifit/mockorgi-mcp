@@ -27,7 +27,7 @@ def request_server_api(
     path: str,
     method: str = "GET",
     query: dict[str, str | int] | None = None,
-    payload: dict[str, object] | None = None,
+    payload: dict[str, object] | list[dict[str, object]] | None = None,
 ) -> dict[str, object]:
     endpoint = f"{settings.API_BASE_URL.rstrip('/')}/{path.lstrip('/')}"
     if query:
