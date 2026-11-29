@@ -154,19 +154,19 @@ shown below. It reports whether the token was accepted by `mockorgi-server`.
 
 ### MCP Tools and Permissions
 
-| Tool | Purpose and role access | Required PAT scopes |
-| --- | --- | --- |
-| `check_connection` | Validate the PAT and return account information | Valid PAT |
-| `list_documents` | List documents the caller owns or has joined | `document:read`, `document:members:read` |
-| `get_document` | Get a joined document and its member details; OWNER or MEMBER | `document:read`, `document:members:read` |
-| `get_document_join` | Get the caller's membership and usage; OWNER or MEMBER | `document:read` |
-| `list_document_members` | List members of a joined document; OWNER or MEMBER | `document:read`, `document:members:read` |
-| `create_document` | Create a document; caller becomes OWNER and plan limits apply | `document:create` |
-| `update_document` | Update a document; OWNER only | `document:update` |
-| `delete_document` | Delete a document; OWNER only | `document:delete` |
-| `add_document_member` | Add a member; OWNER only and member plan limit applies | `document:members:manage` |
-| `remove_document_member` | Remove a member; OWNER only | `document:members:manage` |
-| `regenerate_document_key` | Generate a new key; OWNER only | `document:update` |
+| STT | Tool | Category | Purpose | Permission | Required PAT scopes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `check_connection` | Auth | Validate the PAT and return account information | Authenticated user | Valid PAT |
+| 2 | `list_documents` | Document | List documents the caller owns or has joined | OWNER or MEMBER | `document:read`, `document:members:read` |
+| 3 | `get_document` | Document | Get a joined document and its member details | OWNER or MEMBER | `document:read`, `document:members:read` |
+| 4 | `get_document_join` | Document | Get the caller's membership and usage | OWNER or MEMBER | `document:read` |
+| 5 | `list_document_members` | Document | List members of a joined document | OWNER or MEMBER | `document:read`, `document:members:read` |
+| 6 | `create_document` | Document | Create a document; the caller becomes OWNER and plan limits apply | Authenticated user | `document:create` |
+| 7 | `update_document` | Document | Update a document | OWNER only | `document:update` |
+| 8 | `delete_document` | Document | Delete a document | OWNER only | `document:delete` |
+| 9 | `add_document_member` | Document | Add a member; member plan limit applies | OWNER only | `document:members:manage` |
+| 10 | `remove_document_member` | Document | Remove a member | OWNER only | `document:members:manage` |
+| 11 | `regenerate_document_key` | Document | Generate a new key | OWNER only | `document:update` |
 
 Role and plan checks are enforced by `mockorgi-server`; the MCP tool
 descriptions do not replace server-side authorization.
