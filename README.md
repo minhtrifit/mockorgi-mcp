@@ -3,6 +3,29 @@
 A reusable Mockorgi MCP Server built with Python,
 FastMCP, Docker and Docker Compose.
 
+## Table of Contents
+
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+  - [Setup Environment](#setup-environment)
+  - [Install Dependencies](#install-dependencies)
+  - [Lint and Format](#lint-and-format)
+  - [Run Development Server Directly (No Auto-Reload)](#run-development-server-directly-no-auto-reload)
+  - [Run Development Server with Auto-Reload](#run-development-server-with-auto-reload)
+  - [Run with Docker](#run-with-docker)
+- [MCP Server Endpoint](#mcp-server-endpoint)
+  - [Endpoint Configuration](#endpoint-configuration)
+  - [Connection Information](#connection-information)
+  - [Test Connection](#test-connection)
+  - [MCP Tools and Permissions](#mcp-tools-and-permissions)
+- [Claude Desktop Integration](#claude-desktop-integration)
+  - [1. Requirements](#1-requirements)
+  - [2. Start MCP Server](#2-start-mcp-server)
+  - [3. Configure Claude Desktop](#3-configure-claude-desktop)
+  - [4. Restart Claude Desktop](#4-restart-claude-desktop)
+  - [5. Test Connection](#5-test-connection)
+  - [6. Troubleshooting](#6-troubleshooting)
+
 ## Tech Stack
 
 - Python 3.12
@@ -129,6 +152,25 @@ http://localhost:8080/mcp
 Call the `check_connection` tool with a valid `APP_AUTH_TOKEN` configured as
 shown below. It reports whether the token was accepted by `mockorgi-server`.
 
+### MCP Tools and Permissions
+
+| Tool | Purpose and role access | Required PAT scopes |
+| --- | --- | --- |
+| `check_connection` | Validate the PAT and return account information | Valid PAT |
+| `list_documents` | List documents the caller owns or has joined | `document:read`, `document:members:read` |
+| `get_document` | Get a joined document and its member details; OWNER or MEMBER | `document:read`, `document:members:read` |
+| `get_document_join` | Get the caller's membership and usage; OWNER or MEMBER | `document:read` |
+| `list_document_members` | List members of a joined document; OWNER or MEMBER | `document:read`, `document:members:read` |
+| `create_document` | Create a document; caller becomes OWNER and plan limits apply | `document:create` |
+| `update_document` | Update a document; OWNER only | `document:update` |
+| `delete_document` | Delete a document; OWNER only | `document:delete` |
+| `add_document_member` | Add a member; OWNER only and member plan limit applies | `document:members:manage` |
+| `remove_document_member` | Remove a member; OWNER only | `document:members:manage` |
+| `regenerate_document_key` | Generate a new key; OWNER only | `document:update` |
+
+Role and plan checks are enforced by `mockorgi-server`; the MCP tool
+descriptions do not replace server-side authorization.
+
 ## Claude Desktop Integration
 
 You can connect Mockorgi MCP to Claude Desktop using `mcp-remote`.
@@ -195,8 +237,8 @@ Add the following configuration:
 }
 ```
 
-`APP_AUTH_TOKEN` receives a valid token issued by the application, such as a
-JWT or personal access token. Configure it as follows:
+`APP_AUTH_TOKEN` must be a valid Personal Access Token (PAT) issued by the
+application. Configure it as follows:
 
 ```json
 "env": {
