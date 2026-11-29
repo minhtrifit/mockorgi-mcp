@@ -1,8 +1,6 @@
-from typing import Literal
-
 from pydantic import BaseModel
 
-ApiMethod = Literal["GET", "POST", "PUT", "PATCH", "DELETE"]
+from app.constants.apis import ApiMethod
 
 
 class ApiQueryInput(BaseModel):

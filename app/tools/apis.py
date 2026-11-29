@@ -1,9 +1,11 @@
+import json
 from urllib.parse import quote
 
 from mcp.server.fastmcp import Context, FastMCP
 
-from app.models.apis import ApiDefinitionInput, ApiMethod
-from app.services.apis import _serialize_api, call_api_endpoint
+from app.constants.apis import ApiMethod
+from app.models.apis import ApiDefinitionInput
+from app.services.apis import _generate_api_curl, _serialize_api, call_api_endpoint
 
 
 def register_api_tools(mcp: FastMCP) -> None:
@@ -105,3 +107,46 @@ def register_api_tools(mcp: FastMCP) -> None:
             "DELETE",
             f"/mcp/apis/{quote(document_id, safe='')}/{quote(api_id, safe='')}",
         )
+
+    @mcp.tool()
+    def get_api_curl(
+        ctx: Context,
+        document_id: str,
+        api_id: str,
+        response_id: str | None = None,
+    ) -> str:
+        """Generate a mock API cURL command; defaults to the first response."""
+        api_result = json.loads(
+            call_api_endpoint(
+                ctx,
+                "GET",
+                f"/mcp/apis/{quote(document_id, safe='')}/{quote(api_id, safe='')}",
+            )
+        )
+        api = api_result.get("data")
+        if not isinstance(api, dict):
+            raise RuntimeError("Mockorgi server returned invalid API details.")
+
+        document = api.get("document")
+        responses = api.get("responses")
+        if not isinstance(document, dict):
+            raise RuntimeError("Mockorgi server returned invalid document details.")
+        document_key = document.get("key")
+        if not isinstance(document_key, str):
+            raise RuntimeError("Mockorgi server returned invalid document details.")
+        if not isinstance(responses, list) or not responses:
+            raise ValueError("The API has no response from which to generate cURL.")
+
+        selected_response = next(
+            (
+                response
+                for response in responses
+                if isinstance(response, dict)
+                and (response_id is None or response.get("id") == response_id)
+            ),
+            None,
+        )
+        if not isinstance(selected_response, dict):
+            raise ValueError(f"No response found with id '{response_id}'.")
+
+        return _generate_api_curl(api, document_key, selected_response)

@@ -169,12 +169,13 @@ shown below. It reports whether the token was accepted by `mockorgi-server`.
 | 11  | `regenerate_document_key` | Document | Generate a new key                                                | OWNER only                              | `document:update`                        |
 | 12  | `list_apis`               | API      | List APIs in a document                                           | OWNER or MEMBER                         | `api:read`                               |
 | 13  | `get_api`                 | API      | Get API details in a document                                     | OWNER or MEMBER                         | `api:read`                               |
-| 14  | `search_apis`             | API      | Search APIs across joined documents                               | OWNER or MEMBER                         | `api:read`                               |
-| 15  | `create_api`              | API      | Create an API; document plan limits apply                         | OWNER or MEMBER                         | `api:create`                             |
-| 16  | `create_multiple_apis`    | API      | Create multiple APIs; document plan limits apply                  | OWNER or MEMBER                         | `api:create`                             |
-| 17  | `duplicate_api`           | API      | Duplicate an API; document plan limits apply                      | OWNER or MEMBER                         | `api:create`                             |
-| 18  | `update_api`              | API      | Update an API                                                     | OWNER or MEMBER                         | `api:update`                             |
-| 19  | `delete_api`              | API      | Delete an API                                                     | OWNER or API creator who remains joined | `api:delete`                             |
+| 14  | `get_api_curl`            | API      | Generate cURL; defaults to the first response unless selected     | OWNER or MEMBER                         | `api:read`                               |
+| 15  | `search_apis`             | API      | Search APIs across joined documents                               | OWNER or MEMBER                         | `api:read`                               |
+| 16  | `create_api`              | API      | Create an API; document plan limits apply                         | OWNER or MEMBER                         | `api:create`                             |
+| 17  | `create_multiple_apis`    | API      | Create multiple APIs; document plan limits apply                  | OWNER or MEMBER                         | `api:create`                             |
+| 18  | `duplicate_api`           | API      | Duplicate an API; document plan limits apply                       | OWNER or MEMBER                         | `api:create`                             |
+| 19  | `update_api`              | API      | Update an API                                                     | OWNER or MEMBER                         | `api:update`                             |
+| 20  | `delete_api`              | API      | Delete an API                                                     | OWNER or API creator who remains joined | `api:delete`                             |
 
 API tools are served under `/mcp/apis`. Role, membership, PAT scope, and plan
 checks are enforced by `mockorgi-server`; the MCP tool descriptions do not
