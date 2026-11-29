@@ -3,7 +3,7 @@ import logging
 from mcp.server.fastmcp import FastMCP
 
 from app.config import settings
-from app.tools import register_tools
+from app.tools.main import register
 
 logging.basicConfig(
     level=getattr(logging, settings.LOG_LEVEL.upper(), logging.INFO),
@@ -18,7 +18,7 @@ mcp = FastMCP(
     json_response=True,
 )
 
-register_tools(mcp)
+register(mcp)
 
 
 def main():

@@ -104,9 +104,17 @@ MCP_TRANSPORT=streamable-http
 | HTTP Method  | POST, GET, DELETE |
 | Default Port | 8080              |
 
+Set `API_BASE_URL` in the MCP server's `.env` to the base URL of
+`mockorgi-server` (for example, `http://localhost:5000`). The `check_connection`
+tool forwards the `APP_AUTH_TOKEN` received from the MCP client to the server's
+`GET /mcp` endpoint in the `user-mcp-safe-key` header. The server endpoint
+returns success only when the token is valid. When running the MCP server in
+Docker, set `API_BASE_URL` to a server address reachable from that container;
+`localhost` inside the container points to the container itself.
+
 ### Test Connection
 
-You can use MCP Inspector to connect to the server:
+Use MCP Inspector to connect to the MCP server:
 
 ```bash
 npx @modelcontextprotocol/inspector
@@ -117,6 +125,9 @@ Connection URL:
 ```text
 http://localhost:8080/mcp
 ```
+
+Call the `check_connection` tool with a valid `APP_AUTH_TOKEN` configured as
+shown below. It reports whether the token was accepted by `mockorgi-server`.
 
 ## Claude Desktop Integration
 
@@ -177,26 +188,26 @@ Add the following configuration:
         "user-mcp-safe-key:${APP_AUTH_TOKEN}"
       ],
       "env": {
-        "APP_AUTH_TOKEN": "replace-with-the-users-existing-key"
+        "APP_AUTH_TOKEN": "replace-with-a-server-issued-token"
       }
     }
   }
 }
 ```
 
-`APP_AUTH_TOKEN` receives the key the user already has in your application.
-For example, if the app issued `user-safe-key`, configure:
+`APP_AUTH_TOKEN` receives a valid token issued by the application, such as a
+JWT or personal access token. Configure it as follows:
 
 ```json
 "env": {
-  "APP_AUTH_TOKEN": "user-safe-key"
+  "APP_AUTH_TOKEN": "replace-with-a-server-issued-token"
 }
 ```
 
 The request header sent to the MCP Server will be:
 
 ```text
-user-mcp-safe-key: user-safe-key
+user-mcp-safe-key: replace-with-a-server-issued-token
 ```
 
 You may place the key directly in `args` instead:
@@ -208,7 +219,7 @@ You may place the key directly in `args` instead:
   "http://localhost:8080/mcp",
   "--allow-http",
   "--header",
-  "user-mcp-safe-key:replace-with-the-users-existing-key"
+  "user-mcp-safe-key:replace-with-a-server-issued-token"
 ]
 ```
 
@@ -229,7 +240,7 @@ arguments. To use a header file:
 The file content is:
 
 ```text
-user-mcp-safe-key: replace-with-the-users-existing-key
+user-mcp-safe-key: replace-with-a-server-issued-token
 ```
 
 If you already have other MCP servers configured, add `mockorgi-mcp` inside the existing `mcpServers` object instead of replacing the entire configuration.
@@ -247,13 +258,16 @@ If you already have other MCP servers configured, add `mockorgi-mcp` inside the 
 Try asking Claude:
 
 ```text
-Use the mockorgi-mcp hello tool with name = "World".
+Use the mockorgi-mcp check_connection tool to verify the server connection.
 ```
 
-Expected response:
+Expected response when connected:
 
 ```text
-Hello World! Welcome to Mockorgi MCP.
+Connected to the Mockorgi server; APP_AUTH_TOKEN is valid.
+Username: example-user
+Email: user@example.com
+Scopes: document:read, api:read
 ```
 
 ### 6. Troubleshooting

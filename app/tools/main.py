@@ -1,15 +1,21 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import Context, FastMCP
 
-from app.config import settings
+from app.services.main import check_server_connection
 
 
 def register(mcp: FastMCP) -> None:
     @mcp.tool()
-    def get_connection(name: str = "World") -> str:
-        """Test MCP server connection."""
-        return f"Hello {name}! Welcome to {settings.APP_NAME}."
+    def check_connection(ctx: Context) -> str:
+        """Check the authenticated connection to the Mockorgi server."""
 
-    @mcp.tool()
-    def sum(first: int, second: int) -> int:
-        """Add two integers."""
-        return first + second
+        request = ctx.request_context.request
+        if request is None:
+            return (
+                "No HTTP request context is available; this connection may use stdio."
+            )
+
+        user_safe_key = request.headers.get("user-mcp-safe-key", "").strip()
+        if not user_safe_key:
+            return "APP_AUTH_TOKEN was not received from the MCP client."
+
+        return check_server_connection(user_safe_key)
