@@ -1,0 +1,279 @@
+# Mockorgi MCP
+
+A reusable Mockorgi MCP Server built with Python,
+FastMCP, Docker and Docker Compose.
+
+## Tech Stack
+
+- Python 3.12
+- MCP Python SDK
+- FastMCP
+- python-dotenv
+- watchfiles (development auto-reload)
+- poethepoet (development task runner)
+- Docker
+- Docker Compose
+
+## Getting Started
+
+### Setup Environment
+
+```console
+cp .env.example .env
+```
+
+### Install Dependencies
+
+```console
+python -m venv venv
+```
+
+# Windows
+
+```console
+venv\Scripts\activate
+```
+
+# Linux / macOS
+
+```console
+source venv/bin/activate
+```
+
+```console
+python -m pip install -r requirements-dev.txt
+```
+
+### Lint and Format
+
+Lint and format the Python code:
+
+```console
+ruff check .
+ruff format .
+```
+
+### Run Development Server Directly (No Auto-Reload)
+
+```console
+python -m app.server
+```
+
+Restart the process manually after changing code.
+
+### Run Development Server with Auto-Reload
+
+```console
+poe dev
+```
+
+`poe dev` starts the server with auto-reload. Auto-reload is for local development. Docker uses the production dependencies and starts the server without a file watcher.
+
+### Run with Docker
+
+```console
+docker compose up -d --build
+```
+
+## MCP Server Endpoint
+
+After starting the MCP Server, it will be available at:
+
+| Environment | URL                           |
+| ----------- | ----------------------------- |
+| Local       | `http://localhost:8080/mcp`   |
+| Docker      | `http://localhost:8080/mcp`   |
+| Production  | `https://your-domain.com/mcp` |
+
+### Endpoint Configuration
+
+The MCP endpoint is configured through environment variables:
+
+```env
+MCP_HOST=0.0.0.0
+MCP_PORT=8080
+MCP_TRANSPORT=streamable-http
+```
+
+### Connection Information
+
+| Property     | Value             |
+| ------------ | ----------------- |
+| Transport    | Streamable HTTP   |
+| Endpoint     | `/mcp`            |
+| HTTP Method  | POST, GET, DELETE |
+| Default Port | 8080              |
+
+### Test Connection
+
+You can use MCP Inspector to connect to the server:
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+Connection URL:
+
+```text
+http://localhost:8080/mcp
+```
+
+## Claude Desktop Integration
+
+You can connect Mockorgi MCP to Claude Desktop using `mcp-remote`.
+
+### 1. Requirements
+
+Make sure Node.js and npm are installed:
+
+```bash
+node -v
+npm -v
+```
+
+### 2. Start MCP Server
+
+Run the MCP Server locally or using Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+MCP Endpoint:
+
+```text
+http://localhost:8080/mcp
+```
+
+### 3. Configure Claude Desktop
+
+Open Claude Desktop configuration file:
+
+**Windows:**
+
+```text
+%APPDATA%\Claude\claude_desktop_config.json
+```
+
+Or open it using PowerShell:
+
+```powershell
+notepad "$env:APPDATA\Claude\claude_desktop_config.json"
+```
+
+Add the following configuration:
+
+```json
+{
+  "mcpServers": {
+    "mockorgi-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "http://localhost:8080/mcp",
+        "--allow-http",
+        "--header",
+        "user-mcp-safe-key:${APP_AUTH_TOKEN}"
+      ],
+      "env": {
+        "APP_AUTH_TOKEN": "replace-with-the-users-existing-key"
+      }
+    }
+  }
+}
+```
+
+`APP_AUTH_TOKEN` receives the key the user already has in your application.
+For example, if the app issued `user-safe-key`, configure:
+
+```json
+"env": {
+  "APP_AUTH_TOKEN": "user-safe-key"
+}
+```
+
+The request header sent to the MCP Server will be:
+
+```text
+user-mcp-safe-key: user-safe-key
+```
+
+You may place the key directly in `args` instead:
+
+```json
+"args": [
+  "-y",
+  "mcp-remote",
+  "http://localhost:8080/mcp",
+  "--allow-http",
+  "--header",
+  "user-mcp-safe-key:replace-with-the-users-existing-key"
+]
+```
+
+However, the `env` or `--header-file` approach keeps the key out of command
+arguments. To use a header file:
+
+```json
+"args": [
+  "-y",
+  "mcp-remote",
+  "http://localhost:8080/mcp",
+  "--allow-http",
+  "--header-file",
+  "C:\\Users\\YourName\\.config\\mockorgi-mcp-headers.txt"
+]
+```
+
+The file content is:
+
+```text
+user-mcp-safe-key: replace-with-the-users-existing-key
+```
+
+If you already have other MCP servers configured, add `mockorgi-mcp` inside the existing `mcpServers` object instead of replacing the entire configuration.
+
+### 4. Restart Claude Desktop
+
+1. Save `claude_desktop_config.json`.
+2. Completely close Claude Desktop.
+3. Open Claude Desktop again.
+4. Navigate to Settings → Developer.
+5. Verify that `mockorgi-mcp` is connected.
+
+### 5. Test Connection
+
+Try asking Claude:
+
+```text
+Use the mockorgi-mcp hello tool with name = "World".
+```
+
+Expected response:
+
+```text
+Hello World! Welcome to Mockorgi MCP.
+```
+
+### 6. Troubleshooting
+
+If Claude Desktop cannot connect:
+
+- Make sure the MCP Server is running.
+- Verify that `http://localhost:8080/mcp` is accessible.
+- Check that Node.js and npm are installed.
+- Make sure `mcp-remote` can be executed through `npx`.
+- Check Claude Desktop logs.
+
+Claude Desktop logs location on Windows:
+
+```text
+%APPDATA%\Claude\logs\
+```
+
+**Note:**
+
+- `mcp-remote` bridges Claude Desktop's STDIO connection to the MCP Server's Streamable HTTP endpoint.
+- `--allow-http` is used for local development over HTTP.
+- For production deployments, use HTTPS instead of HTTP.

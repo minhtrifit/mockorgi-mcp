@@ -1,0 +1,22 @@
+services:
+  mockorgi-mcp:
+    container_name: mockorgi-mcp
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "${MCP_PORT}:8080"
+
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge
