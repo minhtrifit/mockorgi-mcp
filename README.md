@@ -18,6 +18,7 @@ FastMCP, Docker and Docker Compose.
   - [Connection Information](#connection-information)
   - [Test Connection](#test-connection)
   - [MCP Tools and Permissions](#mcp-tools-and-permissions)
+- [GitHub Copilot CLI Integration](#github-copilot-cli-integration)
 - [Claude Desktop Integration](#claude-desktop-integration)
   - [1. Requirements](#1-requirements)
   - [2. Start MCP Server](#2-start-mcp-server)
@@ -173,7 +174,7 @@ shown below. It reports whether the token was accepted by `mockorgi-server`.
 | 15  | `search_apis`             | API      | Search APIs across joined documents                               | OWNER or MEMBER                         | `api:read`                               |
 | 16  | `create_api`              | API      | Create an API; document plan limits apply                         | OWNER or MEMBER                         | `api:create`                             |
 | 17  | `create_multiple_apis`    | API      | Create multiple APIs; document plan limits apply                  | OWNER or MEMBER                         | `api:create`                             |
-| 18  | `duplicate_api`           | API      | Duplicate an API; document plan limits apply                       | OWNER or MEMBER                         | `api:create`                             |
+| 18  | `duplicate_api`           | API      | Duplicate an API; document plan limits apply                      | OWNER or MEMBER                         | `api:create`                             |
 | 19  | `update_api`              | API      | Update an API                                                     | OWNER or MEMBER                         | `api:update`                             |
 | 20  | `delete_api`              | API      | Delete an API                                                     | OWNER or API creator who remains joined | `api:delete`                             |
 
@@ -181,6 +182,52 @@ API tools are served under `/mcp/apis`. Role, membership, PAT scope, and plan
 checks are enforced by `mockorgi-server`; the MCP tool descriptions do not
 replace server-side authorization. The file-upload `generate-mock` endpoint is
 not exposed as an MCP tool.
+
+## GitHub Copilot CLI Integration
+
+### 1. Create `.mcp.json`
+
+Create `.mcp.json` in the project folder where you plan to run Copilot CLI.
+Start Copilot CLI from that folder so it can load the project's MCP settings.
+
+### 2. Add the MCP server configuration
+
+Add this configuration to `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "mockorgi-mcp": {
+      "type": "local",
+      "url": "http://localhost:8080/mcp",
+      "headers": {
+        "user-mcp-safe-key": "replace-with-a-server-issued-token"
+      },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+Replace `replace-with-a-server-issued-token` with a valid Mockorgi Personal
+Access Token (PAT). Keep the PAT private and do not commit a real token to the
+repository.
+
+### 3. Run Copilot CLI
+
+Make sure the MCP server is already running at `http://localhost:8080/mcp`.
+The configuration connects Copilot CLI to the server; it does not start the
+server. If needed, start it using the steps in [Run with Docker](#run-with-docker).
+Then, in a terminal opened at the project folder containing `.mcp.json`, run:
+
+```powershell
+copilot
+```
+
+If prompted, trust the project folder and sign in to GitHub. In Copilot CLI,
+use `/mcp` to check the server status, then call `check_connection` to verify
+the Mockorgi PAT. The PAT must have the scopes required by the tools you use;
+see [MCP Tools and Permissions](#mcp-tools-and-permissions).
 
 ## Claude Desktop Integration
 
